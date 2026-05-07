@@ -1,0 +1,1 @@
+Refresh the technical documentation so it matches the current Remote Control architecture: WIP Codex App Server co-presence, browser-daemon E2EE, refresh hydration, multi-browser fanout, WIP Codex distribution, and the remaining security hardening gates before broad dogfood.

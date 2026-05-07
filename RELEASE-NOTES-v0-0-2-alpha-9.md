@@ -1,0 +1,1 @@
+This alpha makes Remote Control fail closed when Codex does not expose the active session id. `start remote control` no longer guesses from the most recent session, accepts explicit UUIDs, accepts only unique explicit thread titles, and preserves the current-session path when `CODEX_THREAD_ID` is available.

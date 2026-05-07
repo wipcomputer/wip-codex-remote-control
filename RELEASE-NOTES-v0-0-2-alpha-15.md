@@ -1,0 +1,1 @@
+Updates `codex-daemon link` to use the relay's daemon-bound pair-status poll token. Pairing still uses the same user-facing code and URL, but status polling now proves possession of the token returned by pair-init before the daemon receives its relay key.

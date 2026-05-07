@@ -1,0 +1,1 @@
+This alpha switches Remote Control to Codex's native extension model. The package now ships its Codex skill trigger, registers the Codex MCP server on global install when Codex CLI is present, and documents `start remote control` as the v1 entrypoint for one URL controlling one current Codex session.

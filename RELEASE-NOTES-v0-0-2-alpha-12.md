@@ -1,0 +1,1 @@
+Hydrate Remote Control transcript history on browser attach. The daemon now reads the active Codex App Server thread with `includeTurns`, emits a `session.history` snapshot after attach, and keeps live App Server fanout active so refreshed browser tabs show existing user and Codex messages before continuing with new events.

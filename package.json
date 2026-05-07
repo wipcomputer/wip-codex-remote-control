@@ -1,0 +1,55 @@
+{
+  "name": "wip-codex-remote-control",
+  "version": "0.0.2-alpha.17",
+  "description": "Drive the current OpenAI Codex session from your phone via Codex MCP and a natural-language skill trigger.",
+  "type": "module",
+  "bin": {
+    "codex-daemon": "./dist/cli.js",
+    "codex-daemon-mcp": "./dist/mcp.js"
+  },
+  "main": "./dist/index.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "scripts/register-codex-mcp.mjs",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "clean": "rm -rf dist",
+    "prepack": "npm run clean && npm run build",
+    "postinstall": "node scripts/register-codex-mcp.mjs",
+    "prepublishOnly": "npm test",
+    "start": "node dist/cli.js start",
+    "dev": "tsx src/cli.ts start",
+    "mcp": "tsx src/mcp.ts",
+    "test:client": "tsx scripts/test-client.ts",
+    "test:gates": "npm run build && node test/gates.test.mjs",
+    "test:codex-postinstall": "node test/register-codex-mcp.test.mjs",
+    "test:pair-status-poll-token": "node test/pair-status-poll-token.test.mjs",
+    "test:release-shape": "npm run build && node test/release-shape.test.mjs",
+    "test": "npm run test:gates && npm run test:codex-postinstall && npm run test:pair-status-poll-token && npm run test:release-shape",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.4",
+    "ws": "^8.18.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "@types/ws": "^8.5.13",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}

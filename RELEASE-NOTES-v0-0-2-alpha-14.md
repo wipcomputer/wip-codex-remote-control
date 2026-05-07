@@ -1,0 +1,1 @@
+Adds public-safe OpenAI upstream notes for Codex Remote Control, including the App Server peer-client architecture, an OpenAI issue draft, related public Codex issues, the Codex-only patch boundary, and the upstream contribution license posture. These docs are intended to ship with the repo and stay separate from private product planning.

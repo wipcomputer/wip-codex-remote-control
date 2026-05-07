@@ -1,0 +1,1 @@
+This alpha lets Remote Control attach explicit Codex thread UUIDs before `~/.codex/session_index.jsonl` has caught up. The daemon still rejects non-UUID names without an index match, and it never falls back to the most recent session.
