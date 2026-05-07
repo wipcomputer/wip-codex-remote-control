@@ -22,8 +22,8 @@ We are not asking about exposing the experimental App Server WebSocket transport
 
 Related public issues:
 
-- https://github.com/openai/codex/issues/9224: Codex Remote Control (open)
-- https://github.com/openai/codex/issues/13543: Remote Control Sessions via QR Pairing (Local-first) (closed as completed)
+- https://github.com/openai/codex/issues/9224: Codex Remote Control (open; previously closed and then reopened due to continued user requests)
+- https://github.com/openai/codex/issues/13543: Remote Control Sessions via QR Pairing (Local-first) (closed as completed; this RFC is about the live multi-subscriber event-fanout gap we still observed)
 - https://github.com/openai/codex/issues/14722: Sync CLI and app-server sessions (open)
 - https://github.com/openai/codex/issues/16614: Clarify expected codex app-server thread visibility in Desktop history and why custom-client threads are recorded as vscode (open)
 
@@ -60,17 +60,17 @@ With stock App Server, a separate client can initialize, resume a stored thread,
 
 With stock App Server, full co-presence was not observed in our tested build: an additional observer did not reliably receive a normal TUI-originated turn stream, and an App Server-started turn was not live-rendered back through the active TUI/browser path as one shared event bus.
 
-With a narrow local Codex patch that adds multi-subscriber live thread event fanout, we observed the missing co-presence primitive working: multiple App Server clients can subscribe to the same thread event stream and receive matching turn notifications.
+With a narrow local Codex patch that adds multi-subscriber live thread event fanout, we observed full co-presence across three surfaces: TUI, desktop web, and phone web. The demo video shows three originating turns, one from each surface, each appearing live on the other two. Three originations, two observers each, no handoff, no terminal mirror.
 
 That suggests the missing primitive may be multi-subscriber live thread events, not a product-specific remote-control feature.
 
 Demo artifacts:
 
-![WIP Remote Control Coherence screenshot](https://raw.githubusercontent.com/wipcomputer/wip-codex-remote-control/main/OAI/artifacts/wip-remote-control-coherence-demo-screenshot.png)
+[Demo video (MP4): TUI, desktop web, and phone web on the same thread, three originating turns](https://github.com/wipcomputer/wip-codex-remote-control/blob/main/OAI/artifacts/wip-remote-control-coherence-demo-2026-05-07.mp4)
 
-[Full WIP Remote Control Coherence demo video (MP4)](https://github.com/wipcomputer/wip-codex-remote-control/blob/main/OAI/artifacts/wip-remote-control-coherence-demo-2026-05-07.mp4)
+![Static still from the WIP Remote Control Coherence demo](https://raw.githubusercontent.com/wipcomputer/wip-codex-remote-control/main/OAI/artifacts/wip-remote-control-coherence-demo-screenshot.png)
 
-Screenshot note: captured after the demo turn completed; one client had already disconnected, but the visible transcript shows bidirectional co-presence across TUI, desktop web, and phone.
+Static still note: captured at the end of the recording after one client had disconnected; the live three-way flow is in the video.
 
 ## Codex-only patch shape
 
@@ -91,8 +91,8 @@ codex-rs/app-server/tests/suite/v2/connection_handling_websocket.rs
 
 This branch does not include any hosted relay code, browser UI, mobile UI, install flow, or product-specific protocol.
 
-Patch branch: TODO public fork branch.
-Compare: TODO public compare URL.
+Patch branch: https://github.com/wipcomputer/codex/tree/cc-mini/app-server-multi-listener-rfc
+Compare: https://github.com/openai/codex/compare/main...wipcomputer:codex:cc-mini/app-server-multi-listener-rfc
 
 ## Question
 
