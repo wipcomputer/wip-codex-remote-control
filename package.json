@@ -1,6 +1,6 @@
 {
   "name": "wip-codex-remote-control",
-  "version": "0.0.2-alpha.17",
+  "version": "0.0.2-alpha.18",
   "description": "Drive the current OpenAI Codex session from your phone via Codex MCP and a natural-language skill trigger.",
   "type": "module",
   "bin": {
