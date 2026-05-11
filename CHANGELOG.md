@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.2-alpha.19 (2026-05-11)
+
+alpha prerelease
+
 ## 0.0.2-alpha.18 (2026-05-07)
 
 alpha prerelease

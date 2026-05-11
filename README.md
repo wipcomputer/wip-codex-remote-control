@@ -29,7 +29,13 @@ Then ask:
 - Do you have questions?
 - Want to see a dry run?
 
-If I say yes, install via `ldm install --alpha wip-codex-remote-control` and walk me through pairing my phone.
+If I say yes to dry run, run:
+`ldm install --alpha --dry-run wip-codex-remote-control`
+
+If I say install, run:
+`ldm install --alpha wip-codex-remote-control`
+
+Then walk me through pairing my phone.
 
 Don't install anything until I say "install".
 ```
