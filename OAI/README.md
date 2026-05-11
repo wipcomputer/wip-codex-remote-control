@@ -4,6 +4,32 @@ This folder is the public entrypoint for the OpenAI-facing Codex Remote Control 
 
 Start here if you want the overview. Follow the links for the deeper technical detail.
 
+## Current Status
+
+The upstream packet has been posted and answered.
+
+- RFC issue: <https://github.com/openai/codex/issues/21551>
+- Follow-up discussion: <https://github.com/openai/codex/discussions/21558>
+
+OpenAI's issue response confirmed the current App Server assumption: one active client interacts with a thread at a time, each client starts its own App Server instance, and those instances do not currently talk to each other. That directly affects live TUI plus browser plus phone co-presence.
+
+The discussion response says OpenAI is actively discussing this surface internally, any guidance may change, and the practical recommendation is to use a short-term solution for exploration while staying ready to pivot.
+
+Since the RFC, related public Codex issues have continued to appear:
+
+- #21743: Codex Desktop open thread view does not refresh after another app-server client appends a turn.
+- #21848: Cross Application Context Sharing. Closed as duplicate.
+- #22003: Support injecting command output from background completion into the active Codex session.
+
+These are not all duplicates of Remote Control. They are continuing evidence that users and integrators keep touching the same broader surface: multiple clients, app-server-visible thread updates, background work entering an active session, and shared context across Codex surfaces.
+
+For WIP, that means:
+
+- keep dogfooding the patched Codex fork;
+- keep the App Server delta isolated and easy to remove or replace;
+- do not press for an upstream PR until OpenAI's direction settles;
+- continue product work on daemon, relay, pairing, browser, and phone surfaces because those are WIP-owned and do not depend on Codex App Server direction.
+
 ## Overview
 
 Codex Remote Control lets a browser or phone drive the same live Codex thread as the local TUI.

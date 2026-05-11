@@ -73,6 +73,15 @@ export class RelayClient {
     if (ws.readyState === ws.OPEN) ws.send(JSON.stringify(msg));
   }
 
+  private sendDaemonIdentity(ws: WebSocket): void {
+    if (!this.identity || ws.readyState !== ws.OPEN) return;
+    ws.send(JSON.stringify({
+      type: "daemon.identity",
+      daemon_public_key: this.identity.publicKeySpkiB64url,
+      crypto_versions: SUPPORTED_CRYPTO_VERSIONS,
+    }));
+  }
+
   private encryptedSenderFor(ws: WebSocket, session: EncryptedSession): Sender {
     return (msg: WsResponse) => {
       if (ws.readyState !== ws.OPEN) return;
@@ -195,6 +204,7 @@ export class RelayClient {
     ws.on("open", () => {
       this.reconnectAttempts = 0;
       this.sessions.clear();
+      this.sendDaemonIdentity(ws);
       console.log(`relay-client: connected to ${this.url}`);
     });
 

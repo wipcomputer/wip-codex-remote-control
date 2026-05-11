@@ -8,6 +8,29 @@ A browser or phone can drive the same live Codex thread as the local TUI.
 
 The important upstream question is whether Codex App Server is the intended surface for that kind of peer client.
 
+## OpenAI Response Status
+
+The public RFC was posted at <https://github.com/openai/codex/issues/21551> and moved to Discussions at <https://github.com/openai/codex/discussions/21558>.
+
+OpenAI clarified that Codex currently assumes one active client per thread. Each client starts its own App Server instance, and those instances do not currently talk to each other. That explains why stock App Server did not provide the live shared event bus we needed for TUI plus browser plus phone co-presence.
+
+OpenAI also said this area is under active internal discussion and recommended choosing a short-term solution for exploration while staying ready to pivot.
+
+Follow-on public issues after the RFC reinforce that this surface keeps recurring:
+
+- #21743 covers Codex Desktop not refreshing an open thread view after another App Server client appends a turn.
+- #21848 covered cross-application context sharing and was closed as duplicate.
+- #22003 asks for background command output to be injected into the active Codex session.
+
+The shared theme is not only phone remote control. It is active-session coherence across Codex clients, background work, and app-server-visible state.
+
+WIP's current architecture response:
+
+- keep the patched-fork dogfood path;
+- keep the App Server multi-listener delta narrow and isolated;
+- treat the patch as exploration infrastructure, not final upstream direction;
+- continue WIP-owned daemon, relay, pairing, and client work independently.
+
 ## Diagram
 
 ```mermaid

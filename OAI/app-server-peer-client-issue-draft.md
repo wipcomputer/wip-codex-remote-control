@@ -1,5 +1,42 @@
 # OpenAI Issue Draft: App Server Peer Clients
 
+This issue was posted at <https://github.com/openai/codex/issues/21551>.
+
+Follow-up discussion moved to <https://github.com/openai/codex/discussions/21558>.
+
+## Response Status
+
+OpenAI responded on the issue with a clear current-architecture answer:
+
+- Codex currently assumes one active client interacts with a thread at a time.
+- Starting a thread in the TUI and then starting the desktop app assumes the user closes the TUI thread before interacting with it from the desktop app.
+- Each client starts its own App Server instance.
+- Those App Server instances do not currently talk to each other.
+- The issue was closed procedurally because it was framed as a question; follow-up questions were directed to the Discussions forum.
+
+OpenAI then responded in the discussion:
+
+- the relevant topics are under active internal discussion;
+- any guidance provided now may be invalidated in the future;
+- the recommendation is to pick a short-term solution that works for the exploration and be ready to pivot.
+
+WIP's working interpretation:
+
+- the one-active-client model is the exact boundary the three-way co-presence patch ran into;
+- our patched fork is an acceptable short-term dogfood path;
+- the App Server delta should stay isolated so it can be removed, rebased, or replaced when OpenAI's direction settles;
+- no formal upstream PR should be opened unless OpenAI asks for one or publishes direction that matches the patch shape.
+
+## Continuing Public Signal
+
+After this RFC and discussion, GitHub Actions mentioned the issue in additional public Codex issues:
+
+- #21743: <https://github.com/openai/codex/issues/21743>. Codex Desktop open thread view does not refresh after another app-server client appends a turn. Open.
+- #21848: <https://github.com/openai/codex/issues/21848>. Cross Application Context Sharing. Closed as duplicate.
+- #22003: <https://github.com/openai/codex/issues/22003>. Support injecting command output from background completion into the active Codex session. Open.
+
+These issues should not be collapsed into one exact feature request. The useful signal is broader: public users keep running into adjacent active-session coherence problems across Codex Desktop, App Server clients, background work, and shared context. That supports keeping the WIP patch isolated, documented, and ready to pivot rather than treating the RFC as a one-off conversation.
+
 ## Title
 
 ```text

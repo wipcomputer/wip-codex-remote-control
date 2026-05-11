@@ -1,0 +1,1 @@
+Re-register the daemon E2EE identity public key on every relay WebSocket reconnect, so hosted relay reloads can restore encrypted Remote Control bootstrap state without asking the user to run `codex-daemon link`.
