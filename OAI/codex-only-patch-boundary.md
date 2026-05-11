@@ -17,6 +17,24 @@ The upstreamable question is narrower:
 Can Codex App Server support peer clients attached to the live TUI thread?
 ```
 
+## Current Upstream Signal
+
+OpenAI responded to the RFC issue and discussion:
+
+- Issue #21551: <https://github.com/openai/codex/issues/21551>
+- Discussion #21558: <https://github.com/openai/codex/discussions/21558>
+
+The issue response confirmed the current implementation model: one active client per thread, separate App Server instances per client, and no current inter-instance communication. The discussion response says the relevant area is under active internal discussion and recommends using a short-term solution for exploration while being ready to pivot.
+
+Practical boundary after that response:
+
+- keep this patch as a dogfood fork, not a permanent upstream assumption;
+- do not broaden it into WIP product code;
+- do not open a formal upstream PR until OpenAI indicates that an external contribution is useful;
+- keep the delta small enough to rebase, delete, or replace when OpenAI's direction becomes public.
+
+Follow-on public issues #21743, #21848, and #22003 show that adjacent active-session coherence questions keep appearing across Codex Desktop, App Server clients, background work, and shared context. That strengthens the reason to document the patch clearly, but it does not change the boundary: the Codex-only patch remains a narrow exploration of App Server live thread fanout.
+
 ## What Belongs In The Codex Patch
 
 A clean Codex-only candidate should include only Codex-side changes such as:

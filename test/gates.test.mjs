@@ -152,11 +152,18 @@ async function gate2_plaintext_rejection() {
   await delay(50);
 
   const errFrame = inboundMessages.find((m) => m && m.type === "error");
+  const identityFrame = inboundMessages.find((m) => m && m.type === "daemon.identity");
   const closed4002 = closes.find((c) => c.code === 4002);
   const promptLeaked = inboundMessages.some((m) =>
     JSON.stringify(m).includes("PROBE-PLAINTEXT-2026-04-28-XJ7Q"),
   );
 
+  ok(
+    "daemon re-registers E2EE identity on relay connect",
+    identityFrame?.daemon_public_key === identity.publicKeySpkiB64url
+      && identityFrame.crypto_versions?.includes("e2ee-v1"),
+    JSON.stringify(inboundMessages),
+  );
   ok("daemon emits an error frame", !!errFrame, errFrame ? undefined : JSON.stringify(inboundMessages));
   ok(
     "error frame mentions plaintext rejection",

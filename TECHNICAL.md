@@ -1,6 +1,6 @@
 # Codex Remote Control Technical Documentation
 
-This document describes the current v0.0.2-alpha.12 architecture.
+This document describes the current v0.0.2-alpha.22 architecture.
 
 The important product invariant is co-presence, not handoff. The local WIP Codex TUI remains the authoritative live session. The browser or phone is a peer client attached to that same live thread through Codex App Server.
 
@@ -16,13 +16,12 @@ Working in private dogfood:
 - refreshing a browser tab and hydrating thread history;
 - mobile Safari and Chrome web clients;
 - Stop as App Server turn interrupt for the active turn;
-- E2EE between browser and daemon.
+- E2EE between browser and daemon;
+- hosted relay reloads and PM2 restarts that do not require `codex-daemon link`.
 
 Still not ready for broad non-Parker users:
 
-- tenant identity must not be based on a user-editable handle;
 - daemon-side commands must be bound to the thread granted by the browser ticket;
-- relay E2EE public key registration must survive relay restart or re-register on daemon reconnect;
 - pair and relink need stronger replacement policy;
 - established WebSocket paths need frame, byte, and rate limits;
 - browser plaintext handling after E2EE is ready needs to be locked down.
@@ -131,7 +130,7 @@ The package does not replace `codex`. WIP Codex is installed and managed separat
 3. relay returns a 6-character code, pairing id, daemon-bound pair-poll token, URL, and expiry;
 4. user opens the URL on phone and signs in with passkey;
 5. phone POSTs `/api/codex-relay/pair-complete`;
-6. relay binds the pairing to the user's `ck-` API key and stores the daemon public key in memory;
+6. relay binds the pairing to the user's `ck-` API key and stores the daemon public key under the immutable tenant id;
 7. daemon polls `/api/codex-relay/pair-status/<pairing_id>` with `Authorization: Bearer <pair_poll_token>`;
 8. relay returns the `ck-` relay key once on completed status, then consumes the pair-poll token;
 9. daemon saves the `ck-` relay key to `~/.codex-daemon/relay-key`.
@@ -324,6 +323,13 @@ E2EE-capable daemons reject plaintext `session.*` messages on the relay socket w
 
 Known gap: the browser still has a legacy plaintext response path for pre-handshake errors and back-compat. Once E2EE is ready, only `e2ee.frame` should be accepted except narrowly allowlisted handshake errors.
 
+The daemon E2EE public key is registered in two durable ways:
+
+- pair completion persists the daemon public key server-side in Postgres under the immutable tenant id;
+- every authenticated daemon relay WebSocket reconnect sends `daemon.identity` with the existing daemon public key and supported crypto versions.
+
+The hosted relay loads persisted daemon public keys during startup before serving Remote Control bootstrap. If the process has just restarted and the database has no key yet, the daemon reconnect path self-heals the in-memory registry. Routine PM2 reloads must not require `codex-daemon link`.
+
 ## Auth Surfaces
 
 Daemon to relay:
@@ -331,6 +337,7 @@ Daemon to relay:
 - WebSocket: `/api/codex-relay/daemon`;
 - auth: `Authorization: Bearer ck-...`;
 - no query-token auth on daemon path.
+- daemon reconnect sends public identity metadata only: `daemon.identity { daemon_public_key, crypto_versions }`.
 
 Browser to relay:
 
@@ -344,6 +351,103 @@ Local loopback server:
 - listens on localhost only;
 - requires `Authorization: Bearer ct-...`;
 - is mainly for local test/client tooling, not the phone relay path.
+
+## Hardening Completed
+
+The first three Remote Control security hardening slices are shipped and documented in the product bug tracker.
+
+### Tenant Boundary
+
+Status: shipped in `wip-ldm-os-private` PR #835 with follow-up clarification in PR #856.
+
+The hosted relay no longer treats the user-entered label from "What should Lēsa call you?" as the tenant boundary. That value is display metadata only. It is not a username, payment identity, public handle, daemon namespace, or routing authority.
+
+Relay tenancy now uses immutable identity:
+
+- passkey accounts: `acct:<userId>`;
+- legacy credentials: `key:<hash>`.
+
+Duplicate display labels are allowed. Future WIP Directory handles are a separate DNS-like identity system for ownership, routing, Agent Pay, and trust. They must not be smuggled into this signup display label field.
+
+Regression coverage lives in `wip-ldm-os-private`:
+
+```bash
+npm run test:crc-agentid-tenant-boundary
+```
+
+### Pair-Status Poll Token
+
+Status: shipped across `wip-codex-remote-control-private` PR #56 and `wip-ldm-os-private` PR #860.
+
+`/api/codex-relay/pair-status/<pairing_id>` no longer returns the daemon `ck-` relay key to callers that only know the pairing id. `pair-init` mints a daemon-bound one-time pair-poll token. The daemon must send that token as a bearer credential on pair-status requests.
+
+Pair-status behavior:
+
+- no poll token: `401`;
+- wrong poll token: `401`;
+- correct poll token before completion: pending status;
+- correct poll token after completion: returns `apiKey` once;
+- reused or expired token: rejected.
+
+Regression coverage:
+
+```bash
+npm run test:pair-status-poll-token
+```
+
+in this repo, plus:
+
+```bash
+npm run test:crc-pair-status-poll-token
+npm run test:crc-pair-login-flow
+```
+
+in `wip-ldm-os-private`.
+
+### E2EE Key Persistence and Reconnect Registration
+
+Status: shipped across `wip-codex-remote-control-private` PR #62 and `wip-ldm-os-private` PR #867, with automated restart regression coverage in `wip-ldm-os-private` PR #871 and hosted deploy inventory coverage in PR #873.
+
+The relay no longer loses the daemon E2EE public key permanently when hosted MCP reloads. The daemon persists its private E2EE identity locally, the hosted relay persists the public key server-side, and the daemon re-registers the public key on authenticated relay reconnect.
+
+Operational behavior:
+
+- `codex-daemon link` is still required for first pairing, lost credentials, or explicit account changes;
+- routine hosted deploys and PM2 reloads must not require relink;
+- if the hosted process restarts with no in-memory pubkey registry, it loads persisted keys from Postgres;
+- if the persisted row is missing, a newly reconnected daemon can re-register via `daemon.identity`.
+
+Live dogfood evidence on 2026-05-11:
+
+- hosted relay deploy and PM2 reload completed;
+- `/health` returned healthy with `database=postgres`;
+- deploy manifest verified `24 ok, 0 mismatched`, including `codex-relay-e2ee-registry.mjs`;
+- VPS log showed `loaded 0 persisted E2EE daemon pubkey(s)` then `registered E2EE pubkey ... via daemon-reconnect`;
+- existing Remote Control URL for thread `019dfa1e-0c3d-7f01-86b9-9a22cd452bde` attached without `codex-daemon link`;
+- browser to TUI and TUI to browser both worked in that same thread.
+
+Restart regression follow-up:
+
+- `wip-ldm-os-private` test coverage now simulates registering a daemon public key, losing in-memory relay state, loading from persisted storage, and self-healing through daemon reconnect when the database row is absent;
+- hosted deploy verification now asserts the registry module is copied with `server.mjs`;
+- alpha.11 briefly exposed the missing deploy inventory by importing a module that was not copied to the VPS, causing a live 502;
+- live service was restored by copying the merged module, then alpha.12 permanently fixed the deploy manifest and verified the module on the VPS;
+- this is closed as product behavior and regression coverage. Future failures should reopen the restart regression, not the original E2EE persistence product bug.
+
+Regression coverage:
+
+```bash
+npm test
+```
+
+in this repo, including the daemon reconnect identity gate, plus:
+
+```bash
+npm run test:crc-e2ee-key-persistence
+npm run test:crc-e2ee-session-route
+```
+
+in `wip-ldm-os-private`.
 
 ## Installed Commands
 
@@ -380,6 +484,7 @@ Current gate coverage includes:
 
 - no prompt or payload logging in daemon dispatch paths;
 - plaintext relay rejection for E2EE-capable daemons;
+- daemon E2EE identity re-registration on relay reconnect;
 - legacy plaintext back-compat for pre-E2EE daemons;
 - attach success and attach failure shapes;
 - explicit UUID attach before `session_index.jsonl` catches up;
@@ -390,6 +495,9 @@ Current gate coverage includes:
 
 Cross-repo validation lives in the hosted relay and Kaleidoscope repos:
 
+- immutable tenant boundary;
+- daemon-bound pair-status poll token;
+- hosted E2EE pubkey persistence and reconnect registration;
 - relay fanout: `agentId:threadId -> Set<web socket>`;
 - ticket and E2EE routing;
 - mobile web rendering and composer behavior.
@@ -417,11 +525,8 @@ Cross-repo validation lives in the hosted relay and Kaleidoscope repos:
 - Approval-needed UX on phone when Codex asks for sandbox approval.
 - Voice or audio.
 - Multi-daemon-per-user routing.
-- Tenant boundary based on immutable account id instead of mutable handle.
 - Thread-bound command authority at the daemon dispatch boundary.
-- Persistent relay-side E2EE pubkey registration across relay restart.
 - Fresh passkey assertion for daemon re-pair or key replacement.
-- Pair-status poll-token protection.
 - Browser key pinning for daemon public key changes.
 - WebSocket frame size, rate, byte, and socket-count limits.
 - Atomic mode-0600 private-key file creation.

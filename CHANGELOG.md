@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.0.3-beta.1 (2026-05-11)
+
+Public prerelease for the updated OAI packet, OpenAI response status, and E2EE restart-regression documentation. This publishes the current Remote Control evidence packet to the public mirror instead of leaving the public repo behind the private dogfood branch.
+
+## 0.0.2-alpha.22 (2026-05-11)
+
+alpha prerelease
+
+## 0.0.2-alpha.21 (2026-05-11)
+
+Document Remote Control hardening architecture for tenant boundary, pair-status poll token, and E2EE reconnect registration
+
+## 0.0.2-alpha.20 (2026-05-11)
+
+Remote Control daemon re-registers its E2EE public key on relay reconnect
+
 ## 0.0.2-alpha.19 (2026-05-11)
 
 alpha prerelease
